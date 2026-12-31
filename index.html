@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>لأحلى حبيبة في الدنيا 🖤🦦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; min-height: 100vh;
+  font-family: 'Amiri', Tahoma, Arial, sans-serif;
+  background: #0d0f18; color: #fff;
+  overflow: hidden; position: relative;
+}
+button, input { touch-action: manipulation; font-family: inherit; }
+
+/* خلفية الصور المتغيرة */
+.bg-slide {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+  z-index: 0; opacity: 0;
+  transition: opacity 0.8s ease, transform 6s ease;
+  pointer-events: none;
+}
+.bg-slide.active { opacity: 1; transform: scale(1.03); }
+
+#overlay {
+  position: fixed; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgba(10,12,20,0.16) 0%, rgba(10,12,20,0.22) 50%, rgba(10,12,20,0.56) 100%);
+  pointer-events: none; display: none;
+}
+
+/* طبقة الألعاب النارية والإيموجيهات العشوائية */
+#fxCanvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 2; pointer-events: none;
+}
+#emojiLayer {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden;
+}
+.float-emoji {
+  position: fixed;
+  font-size: 16px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: randomDrift linear forwards;
+}
+@keyframes randomDrift {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(var(--s0));
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--op);
+  }
+  50% {
+    transform: translate(var(--dx1), var(--dy1)) rotate(var(--rot1)) scale(var(--s1));
+    opacity: var(--op);
+  }
+  85% {
+    opacity: calc(var(--op) * 0.85);
+  }
+  100% {
+    transform: translate(var(--dx2), var(--dy2)) rotate(var(--rot2)) scale(var(--s2));
+    opacity: 0;
+  }
+}
+
+/* زرار الصوت فوق */
+#musicBtn {
+  position: fixed; top: 14px; left: 14px; z-index: 40;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(15,19,32,0.6); border: 1.5px solid #ffd700;
+  color: #ffe07d; font-size: 17px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; backdrop-filter: blur(4px);
+}
+
+/* الشاشات */
+.screen {
+  position: fixed; inset: 0; z-index: 10;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px; text-align: center;
+  animation: fadeIn 0.45s ease;
+}
+.screen.active { display: flex; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 1. شاشة البداية (مربع أحمر رومانسي + خط مزخرف) */
+#welcomeScreen {
+  background: radial-gradient(circle at center, #3b0d14, #140507 85%);
+}
+.cur-box {
+  background: linear-gradient(145deg, #7a0e1b, #4a0710);
+  border: 2.5px solid #ffd700;
+  border-radius: 28px;
+  padding: 36px 26px;
+  max-width: 360px; width: 100%;
+  box-shadow: 0 0 40px rgba(220, 20, 60, 0.55), inset 0 0 18px rgba(255, 215, 0, 0.15);
+}
+.cur-title {
+  font-family: 'Aref Ruqaa', serif;
+  font-size: 28px;
+  color: #ffe07d;
+  margin-bottom: 14px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+}
+.cur-btn {
+  font-family: 'Aref Ruqaa', serif;
+  background: linear-gradient(135deg, #d90429, #ef233c);
+  color: #fff8e7;
+  border: 2px solid #ffd700;
+  border-radius: 99px;
+  padding: 14px 24px;
+  font-size: 21px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+  width: 100%;
+  box-shadow: 0 8px 25px rgba(217, 4, 41, 0.55);
+  animation: pulse 2s infinite;
+  letter-spacing: 0.5px;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+/* 2. شاشة تسجيل الدخول */
+#loginScreen {
+  background: radial-gradient(circle at center, #2d0c14, #0c0608 85%);
+}
+.card {
+  width: 100%; max-width: 370px;
+  background: rgba(34, 14, 20, 0.94); border: 2px solid #ffd700;
+  border-radius: 22px; padding: 26px 20px;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+}
+.card h2 {
+  font-family: 'Aref Ruqaa', serif;
+  color: #ffe07d; font-size: 26px; margin-bottom: 6px;
+}
+.card p { color: #f1e3e6; font-size: 15px; margin-bottom: 18px; }
+.field { margin-bottom: 14px; text-align: right; }
+.field label { display: block; font-size: 15px; color: #ffe07d; margin-bottom: 6px; font-weight: 700; }
+.field input {
+  width: 100%; background: rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(255,215,0,0.45); border-radius: 12px;
+  padding: 12px 14px; color: #fff; font-size: 16px; outline: none; text-align: right;
+  font-family: Tahoma, Arial, sans-serif;
+}
+.field input:focus { border-color: #ffd700; }
+.err-msg { color: #ff8e8e; font-size: 14px; min-height: 20px; margin-bottom: 10px; font-weight: 700; }
+.btn-login {
+  font-family: 'Aref Ruqaa', serif;
+  width: 100%; background: linear-gradient(135deg, #ffd700, #f4a261);
+  color: #2b090f; border: none; border-radius: 14px;
+  padding: 12px; font-size: 20px; font-weight: 700; cursor: pointer;
+}
+
+/* 3. شاشة العرض الرئيسية (الصور + الكلام + النجمة/القمر) */
+#mainScreen {
+  padding: 0; background: transparent; display: none;
+}
+#mainScreen.active { display: block; }
+
+.story-msg {
+  position: fixed; z-index: 15;
+  max-width: 260px;
+  background: rgba(18, 10, 14, 0.56);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  border: 1.5px solid rgba(255, 224, 125, 0.72);
+  border-radius: 18px;
+  padding: 14px 16px;
+  color: #fff; font-size: 17px; line-height: 1.85; font-weight: 700;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.95);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  transition: all 0.5s ease;
+}
+.story-title {
+  font-family: 'Aref Ruqaa', serif;
+  color: #ffe07d; font-size: 21px; font-weight: 700; margin-bottom: 6px;
+}
+
+/* مواقع الكلام المخصصة لكل صورة */
+.pos-slide-0 { top: 68px; right: 16px; text-align: right; max-width: 250px; } /* المراية: فوق يمين عند الستارة */
+.pos-slide-1 { bottom: 130px; left: 50%; transform: translateX(-50%); text-align: center; width: 90%; max-width: 385px; } /* التايجر */
+.pos-slide-2 { top: 68px; left: 50%; transform: translateX(-50%); text-align: center; width: 90%; max-width: 385px; } /* القميص الأزرق: فوق */
+.pos-slide-3 { bottom: 128px; right: 16px; text-align: right; width: 88%; max-width: 350px; } /* الكوفية البيضا */
+
+/* زرار النجمة / القمر للتنقل بين الصور */
+#nextSlideBtn {
+  position: fixed; z-index: 20;
+  top: 50%; left: 14px;
+  background: rgba(35, 10, 16, 0.72);
+  border: 1.5px solid #ffd700;
+  border-radius: 99px;
+  padding: 8px 14px;
+  color: #ffe07d;
+  font-size: 14.5px; font-weight: 700;
+  display: flex; align-items: center; gap: 6px;
+  cursor: pointer; backdrop-filter: blur(4px);
+  box-shadow: 0 6px 20px rgba(255,215,0,0.35);
+  animation: bob 1.8s infinite ease-in-out;
+}
+#nextSlideBtn .icon { font-size: 22px; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* الخانة السفلية 🖤🦦 */
+#bottomLoveBar {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+  z-index: 22;
+  background: linear-gradient(135deg, rgba(60,12,24,0.9), rgba(30,10,20,0.9));
+  border: 1.8px solid #ffd700;
+  border-radius: 99px;
+  padding: 10px 24px;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 8px 25px rgba(217,4,41,0.45);
+}
+#bottomLoveBar:active { transform: translateX(-50%) scale(0.92); }
+.bar-emoji { font-size: 22px; }
+.bar-text {
+  font-family: 'Aref Ruqaa', serif;
+  font-size: 18px; font-weight: 700; color: #ffe07d;
+}
+
+/* نافذة رسائل الحب */
+#lovePopup {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(10,12,22,0.68);
+  display: none; align-items: center; justify-content: center; padding: 18px;
+}
+#lovePopup.show { display: flex; animation: fadeIn 0.25s ease; }
+.love-card {
+  width: 100%; max-width: 370px;
+  background: rgba(42, 12, 20, 0.96);
+  border: 2px solid #ffd700;
+  border-radius: 22px; padding: 26px 20px; text-align: center;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.75);
+}
+.love-body { font-size: 19px; line-height: 1.85; font-weight: 700; color: #fff; margin: 10px 0 12px; }
+.love-note { font-size: 15px; color: #ffe07d; font-weight: 700; margin-bottom: 18px; }
+.love-close {
+  font-family: 'Aref Ruqaa', serif;
+  background: linear-gradient(135deg, #d90429, #ef233c);
+  color: #fff; border: 1.5px solid #ffd700; border-radius: 99px;
+  padding: 8px 28px; font-size: 17px; font-weight: 700; cursor: pointer;
+}
+
+/* إشعار نورتي يقمر🌚 */
+#toast {
+  position: fixed; top: 22px; left: 50%; transform: translateX(-50%);
+  z-index: 100;
+  background: #4a0710; border: 1.8px solid #ffd700;
+  color: #ffe07d; padding: 11px 24px; border-radius: 99px;
+  font-size: 18px; font-weight: 700; display: none;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.6); white-space: nowrap;
+}
+#toast.show { display: block; animation: fadeIn 0.25s ease; }
+</style>
+</head>
+<body>
+
+<!-- ملف الأغنية: حطه في نفس الفولدر باسم song.mp3 -->
+<audio id="bgSong" src="song.mp3" loop preload="auto"></audio>
+
+<!-- الـ 4 صور -->
+<img class="bg-slide" id="bg0" src="1000466802.jpg" alt="">
+<img class="bg-slide" id="bg1" src="1000466859.jpg" alt="">
+<img class="bg-slide" id="bg2" src="1000466854.jpg" alt="">
+<img class="bg-slide" id="bg3" src="1000466851.jpg" alt="">
+<div id="overlay"></div>
+
+<canvas id="fxCanvas"></canvas>
+<div id="emojiLayer"></div>
+<button type="button" id="musicBtn" onclick="toggleMusic()">🔊</button>
+
+<!-- 1. شاشة البداية (مربع أحمر مزخرف) -->
+<div id="welcomeScreen" class="screen active">
+  <div class="cur-box">
+    <div style="font-size:42px;margin-bottom:6px;">🦦🖤</div>
+    <div class="cur-title">مفاجأة صغيرة ليكي</div>
+    <button type="button" class="cur-btn" onclick="startExperience()">دوسي يحب عشان تشبعي فضولك 😑</button>
+  </div>
+</div>
+
+<!-- 2. شاشة تسجيل الدخول -->
+<div id="loginScreen" class="screen">
+  <div class="card">
+    <h2>أهلاً يا ست الكل ✨</h2>
+    <p>اكتبي بياناتك عشان تتأكدي إنها أنتي</p>
+    <div class="field">
+      <label for="userName">الاسم</label>
+      <input type="text" id="userName" placeholder="اكتب الاسم" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="userPhone">الرقم</label>
+      <input type="tel" id="userPhone" placeholder="اكتب الرقم" autocomplete="off">
+    </div>
+    <div class="err-msg" id="errMsg"></div>
+    <button type="button" class="btn-login" onclick="doLogin()">دخول 💖</button>
+  </div>
+</div>
+
+<!-- 3. الشاشة الرئيسية التفاعلية -->
+<div id="mainScreen" class="screen" onclick="tapFirework(event)">
+  <div id="storyBox" class="story-msg pos-slide-0">
+    <div class="story-title" id="storyTitle"></div>
+    <div id="storyText"></div>
+  </div>
+
+  <button type="button" id="nextSlideBtn" onclick="event.stopPropagation(); nextSlide()">
+    <span class="icon" id="navIcon">🌙</span>
+    <span>دوسي عليا يوليه</span>
+  </button>
+
+  <button type="button" id="bottomLoveBar" onclick="event.stopPropagation(); showLoveTip()">
+    <span class="bar-emoji">🖤🦦</span>
+    <span class="bar-text">جربي دوسي عليا</span>
+  </button>
+</div>
+
+<!-- نافذة رسائل الحب المتغيرة -->
+<div id="lovePopup" onclick="if(event.target===this)closeLove()">
+  <div class="love-card">
+    <div style="font-size:34px;">🖤🦦</div>
+    <div class="love-body" id="loveBody"></div>
+    <div class="love-note">(اخري وجربي تدوسي تاني يمزتي 😉)</div>
+    <button type="button" class="love-close" onclick="closeLove()">ماشي يعم 🤍</button>
+  </div>
+</div>
+
+<div id="toast">نورتي يقمر 🌚</div>
+
+<script>
+/* ===== تشغيل الأغنية بصوت هادي ===== */
+var bgSong = document.getElementById("bgSong");
+bgSong.volume = 0.25;
+
+function tryPlaySong() {
+  bgSong.play().then(function() {
+    document.getElementById("musicBtn").textContent = "🔊";
+  }).catch(function() {});
+}
+window.addEventListener("load", tryPlaySong);
+
+function toggleMusic() {
+  if (bgSong.paused) {
+    bgSong.play();
+    document.getElementById("musicBtn").textContent = "🔊";
+  } else {
+    bgSong.pause();
+    document.getElementById("musicBtn").textContent = "🔇";
+  }
+}
+
+/* ===== محتوى الـ 4 صور ===== */
+var slides = [
+  {
+    bgId: "bg0",
+    posClass: "pos-slide-0",
+    icon: "🌙",
+    title: "كل سنة وأنتي حبيبتي ✨",
+    text: "بداية سنة جديدة وأنتي أحلى حاجة حصلتلي، وجودك في حياتي بيخلي كل يوم ليه طعم تاني، ربنا يخليكي ليا ومتحرمش منك أبداً 🤍"
+  },
+  {
+    bgId: "bg1",
+    posClass: "pos-slide-1",
+    icon: "⭐",
+    title: "حبي ليكي بيزيد كل يوم 🖤",
+    text: "برغم إننا مش بنتكلم غير قليل، بس برضو لما الوقت بيعدي بيزيد حبي ليكي أكتر.. وياريت يعني تهتمي أكتر يا أستاذة! آه بحبك، بس لو فضلنا كده هحبك أكتر أوليه 😉"
+  },
+  {
+    bgId: "bg2",
+    posClass: "pos-slide-2",
+    icon: "🌙",
+    title: "من يوم السلم والدنيا بايظة ❤",
+    text: "ترا أول من ساعة ما عاكستك على السلم وأنا نازل من عند أستاذ مصطفى والدنيا بايظة.. والضحكة دي بالذات تساوي عندي كنوز الدنيا، يارب تفضلي مبسوطة دايماً 🤍"
+  },
+  {
+    bgId: "bg3",
+    posClass: "pos-slide-3",
+    icon: "⭐",
+    title: "يا عجل البحر بتاعي 😉",
+    text: "ربنا يديمك ليا يا حبيبتي، وأفضل أرازي فيكي وأضربك والكلام ده كله يا عجل البحر بتاعي.. هتفضلي أغلى إنسانة في قلبي مهما عدّت السنين 🦦🖤"
+  }
+];
+var curSlide = 0;
+
+/* ===== رسائل زرار 🖤🦦 ===== */
+var loveMessages = [
+  "بحبك أكتر مما الكلام يقدر يوصفه، وإنتي أغلى حاجة عندي في الدنيا دي كلها.",
+  "لو كان بإيدي أجمعلك كل الفرح اللي في الكوكب وأحطه في قلبك، كنت عملتها من غير تردد.",
+  "يا عجل البحر، رغم إننا بنهزر كتير بس غلاوتك في قلبي ملهاش حدود والله 🖤",
+  "إنتي الشخص الوحيد اللي لما بتكلم معاه بحس إن كل الدوشة اللي في دماغي هديت.",
+  "ربنا يجعلك من نصيبي ويديمك ليا سنين كتير مليانة حب وضحك وسعادة.",
+  "كل تفصيلة فيكي بحبها.. صوتك، ضحكتك، عصبيتك، وحتى هزارك اللي بيضحكني من قلبي 🦦",
+  "مفيش حد يقدر ياخد مكانك ولا يملى الفراغ اللي بتعمليه لما تغيبي دقيقة.",
+  "كل سنة وإحنا سوا وقلبنا على قلب بعض، بحبك أوي أوي أوي ❤"
+];
+var loveIdx = 0;
+
+function goScreen(id) {
+  var list = document.querySelectorAll(".screen");
+  for (var i = 0; i < list.length; i++) list[i].classList.remove("active");
+  document.getElementById(id).classList.add("active");
+}
+
+function startExperience() {
+  tryPlaySong();
+  goScreen("loginScreen");
+}
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(function() { t.classList.remove("show"); }, 2800);
+}
+
+function doLogin() {
+  tryPlaySong();
+  var nameVal = document.getElementById("userName").value.trim().replace(/\s+/g, " ");
+  var phoneRaw = document.getElementById("userPhone").value.replace(/\D/g, "");
+  var errEl = document.getElementById("errMsg");
+
+  var allowedNames = ["حبيبه حسام", "حبيبه", "حبيبة حسام", "حبيبة", "عجل البحر", "جعفر", "عباس", "كلب البحر"];
+  var validName = allowedNames.indexOf(nameVal) !== -1;
+  var validPhone = phoneRaw.slice(-10) === "1225580029";
+
+  if (!validName || !validPhone) {
+    errEl.textContent = "غلط يا باشا.. اتأكدي من الاسم والرقم 😉";
+    return;
+  }
+
+  errEl.textContent = "";
+  showToast("نورتي يقمر 🌚");
+  document.getElementById("overlay").style.display = "block";
+  applySlide(0);
+  setTimeout(function() {
+    goScreen("mainScreen");
+    for (var i = 0; i < 5; i++) setTimeout(launchStarFirework, i * 280);
+  }, 600);
+}
+
+function applySlide(idx) {
+  curSlide = idx % slides.length;
+  var s = slides[curSlide];
+
+  var bgs = document.querySelectorAll(".bg-slide");
+  for (var i = 0; i < bgs.length; i++) bgs[i].classList.remove("active");
+  document.getElementById(s.bgId).classList.add("active");
+
+  var box = document.getElementById("storyBox");
+  box.className = "story-msg " + s.posClass;
+  document.getElementById("storyTitle").textContent = s.title;
+  document.getElementById("storyText").textContent = s.text;
+  document.getElementById("navIcon").textContent = s.icon;
+}
+
+function nextSlide() {
+  launchStarFirework();
+  launchStarFirework();
+  applySlide(curSlide + 1);
+}
+
+function showLoveTip() {
+  launchStarFirework();
+  document.getElementById("loveBody").textContent = loveMessages[loveIdx % loveMessages.length];
+  loveIdx++;
+  document.getElementById("lovePopup").classList.add("show");
+}
+
+function closeLove() {
+  document.getElementById("lovePopup").classList.remove("show");
+}
+
+function tapFirework(e) {
+  launchStarFirework(e.clientX, e.clientY);
+}
+
+/* ===== الإيموجيهات العشوائية الناعمة (أصغر وأخف شفافية) ===== */
+var emojis = [
+  "🌚", "🌚", "🌚",
+  "🤍", "🤍", "🤍",
+  "❤", "❤", "❤",
+  "🖤", "🖤", "🖤",
+  "😉", "🦦", "✨", "😍"
+];
+
+function spawnRandomEmoji() {
+  var el = document.createElement("div");
+  el.className = "float-emoji";
+  el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+  // مكان بداية عشوائي في أي حتة في الشاشة
+  el.style.left = (Math.random() * 98) + "vw";
+  el.style.top = (Math.random() * 98) + "vh";
+  el.style.fontSize = (Math.random() * 10 + 11) + "px";
+
+  // مسار متعرج وعشوائي من نقطتين مع دوران وأحجام وشفافية خفيفة
+  var dx1 = (Math.random() - 0.5) * 320;
+  var dy1 = (Math.random() - 0.5) * 320;
+  var dx2 = (Math.random() - 0.5) * 480;
+  var dy2 = (Math.random() - 0.5) * 480;
+  var rot1 = (Math.random() - 0.5) * 260;
+  var rot2 = (Math.random() - 0.5) * 520;
+  var s0 = (Math.random() * 0.4 + 0.5).toFixed(2);
+  var s1 = (Math.random() * 0.5 + 0.9).toFixed(2);
+  var s2 = (Math.random() * 0.6 + 0.7).toFixed(2);
+  var op = (Math.random() * 0.25 + 0.22).toFixed(2);
+
+  el.style.setProperty("--dx1", dx1 + "px");
+  el.style.setProperty("--dy1", dy1 + "px");
+  el.style.setProperty("--dx2", dx2 + "px");
+  el.style.setProperty("--dy2", dy2 + "px");
+  el.style.setProperty("--rot1", rot1 + "deg");
+  el.style.setProperty("--rot2", rot2 + "deg");
+  el.style.setProperty("--s0", s0);
+  el.style.setProperty("--s1", s1);
+  el.style.setProperty("--s2", s2);
+  el.style.setProperty("--op", op);
+
+  var dur = Math.random() * 3.8 + 2.4;
+  el.style.animationDuration = dur + "s";
+
+  document.getElementById("emojiLayer").appendChild(el);
+  setTimeout(function() { el.remove(); }, dur * 1000);
+}
+
+// نطلع شوية حلوين أول ما تفتح
+for (var k = 0; k < 20; k++) {
+  setTimeout(spawnRandomEmoji, k * 100);
+}
+// ونفضل نزودهم بهدوء وبشكل مستمر
+setInterval(spawnRandomEmoji, 280);
+
+/* ===== الألعاب النارية والنجوم الذهبية ===== */
+var canvas = document.getElementById("fxCanvas");
+var ctx = canvas.getContext("2d");
+var W = canvas.width = window.innerWidth;
+var H = canvas.height = window.innerHeight;
+window.addEventListener("resize", function() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+function drawStar(cx, cy, spikes, outerR, innerR, color, alpha, rot) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.beginPath();
+  var step = Math.PI / spikes;
+  for (var i = 0; i < spikes * 2; i++) {
+    var r = (i % 2 === 0) ? outerR : innerR;
+    var x = Math.cos(i * step) * r, y = Math.sin(i * step) * r;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath(); ctx.fillStyle = color; ctx.globalAlpha = alpha; ctx.fill(); ctx.restore();
+}
+
+var bgStars = [];
+for (var i = 0; i < 45; i++) {
+  bgStars.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*2+0.8, a: Math.random(), da: (Math.random()*0.02+0.008)*(Math.random()<0.5?1:-1) });
+}
+var particles = [];
+var colors = ["#ffd700", "#ffe07d", "#ff7eb3", "#ffffff", "#ff5e7e"];
+
+function launchStarFirework(cx, cy) {
+  var x = (typeof cx === "number") ? cx : (Math.random()*W*0.8 + W*0.1);
+  var y = (typeof cy === "number") ? cy : (Math.random()*H*0.5 + H*0.08);
+  for (var i = 0; i < 24; i++) {
+    var angle = (Math.PI*2*i)/24 + Math.random()*0.2;
+    var speed = Math.random()*4 + 1.2;
+    particles.push({
+      x: x, y: y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+      alpha: 1, decay: Math.random()*0.015+0.01,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      size: Math.random()*4.8+2.8, rot: Math.random()*Math.PI, vrot: (Math.random()-0.5)*0.15
+    });
+  }
+}
+setInterval(function() { launchStarFirework(); }, 1600);
+
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  for (var i = 0; i < bgStars.length; i++) {
+    var st = bgStars[i]; st.a += st.da;
+    if (st.a <= 0.2 || st.a >= 0.95) st.da *= -1;
+    drawStar(st.x, st.y, 4, st.r*1.8, st.r*0.5, "#ffe07d", st.a, 0);
+  }
+  for (var j = particles.length - 1; j >= 0; j--) {
+    var p = particles[j];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.rot += p.vrot; p.alpha -= p.decay;
+    if (p.alpha <= 0) { particles.splice(j, 1); continue; }
+    drawStar(p.x, p.y, 5, p.size, p.size*0.42, p.color, p.alpha, p.rot);
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
